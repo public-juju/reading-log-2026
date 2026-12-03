@@ -995,7 +995,7 @@ html.dark-mode .synopsis-delete:hover{ background:#3A2222; }
 
     <div class="ab-search-block">
       <div class="ab-search-row">
-        <input type="text" id="abSearchInput" placeholder="책 제목으로 검색 (카카오)">
+        <input type="text" id="abSearchInput" placeholder="책 제목으로 검색">
         <button type="button" id="abSearchBtn">검색</button>
       </div>
       <div id="abSearchResults"></div>
@@ -2782,10 +2782,11 @@ async function selectAbSearchResult(idx){
   resultsEl.innerHTML = '<div class="ab-search-loading">불러오는 중...</div>';
   document.getElementById('abTitle').value = d.title || '';
   // Kakao's authors field is a list joined with ", " when there are multiple - keep first name only
-  document.getElementById('abAuthor').value = (d.author || '').split(',')[0].trim();
+  document.getElementById('abAuthor').value = (d.author || '').replace(/^\s*(지은이|저자|글|저)\s*[:：]\s*/,'').split(/[,;]/)[0].trim();
   if(d.priceStandard) document.getElementById('abPrice').value = d.priceStandard;
   // Kakao's book API doesn't provide page count or genre/category —
   // those are left for the user to fill in manually.
+  if(d.pages) document.getElementById('abPages').value = d.pages;
   abSelectedSynopsis = d.description || null;
   abSelectedCover = null;
   if(d.cover){
@@ -2797,7 +2798,7 @@ async function selectAbSearchResult(idx){
       abSelectedCover = d.cover;
     }
   }
-  resultsEl.innerHTML = `<div class="ab-search-selected">"${d.title}" 선택했어요 — 장르·페이지는 자동으로 안 채워지니 직접 확인해주시고, 읽은 기간·별점도 채워주세요.</div>`;
+  resultsEl.innerHTML = `<div class="ab-search-selected">"${d.title}" 선택했어요 — ${d.pages ? '페이지('+d.pages+'쪽)까지 채웠어요. 장르는 직접 골라주시고' : '장르·페이지는 직접 확인해주시고'}, 읽은 기간·별점도 채워주세요.</div>`;
 }
 
 function populateGenreSelect(){
